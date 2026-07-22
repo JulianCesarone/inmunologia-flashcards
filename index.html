@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Inmunología UBA — Flashcards orales</title>
+<style>
+  :root{
+    --bg:#EFF4EC; --panel:#FBFCF9; --ink:#1C2624; --ink-soft:#54615C;
+    --teal:#1B4D45; --teal-deep:#0F332D; --coral:#E2624B; --coral-soft:#FBE2DC;
+    --gold:#C98A2E; --gold-soft:#F6E7CE; --pink:#C6547B; --pink-soft:#F7E1EA;
+    --line:#D7DED2; --ok:#2E7D5B; --ok-soft:#DFF0E4; --bad:#C4402E; --bad-soft:#FBE1DC;
+  }
+  html[data-theme="dark"]{
+    --bg:#131A18; --panel:#1B2523; --ink:#EDF2EF; --ink-soft:#9BABA5;
+    --teal:#5FC4AE; --teal-deep:#8AD9C6; --coral:#F0836C; --coral-soft:#3A2420;
+    --gold:#E3AE5B; --gold-soft:#3A2E19; --pink:#E38AA8; --pink-soft:#3A2430;
+    --line:#2C3835; --ok:#6FCE9E; --ok-soft:#1D3527; --bad:#F0796B; --bad-soft:#3A2320;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0;background:var(--bg);
+    background-image:radial-gradient(circle at 1px 1px, rgba(127,127,127,0.08) 1px, transparent 0);
+    background-size:22px 22px;color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
+    min-height:100vh;display:flex;justify-content:center;padding:28px 14px 64px;
+    transition:background .2s, color .2s;
+  }
+  .wrap{width:100%;max-width:640px}
+  .topbar{display:flex;justify-content:flex-end;margin-bottom:6px}
+  .iconbtn{
+    width:38px;height:38px;border-radius:50%;border:1px solid var(--line);
+    background:var(--panel);display:flex;align-items:center;justify-content:center;cursor:pointer;
+  }
+  .iconbtn svg{width:18px;height:18px;stroke:var(--ink)}
+  header{display:flex;align-items:center;gap:14px;margin-bottom:10px}
+  .mark{width:44px;height:44px;flex:none;border-radius:50%;background:var(--teal);display:flex;align-items:center;justify-content:center}
+  .mark svg{width:24px;height:24px}
+  header h1{font-family:Georgia,'Times New Roman',serif;font-weight:600;font-size:21px;margin:0;letter-spacing:-0.01em}
+  header p{margin:2px 0 0;font-size:13px;color:var(--ink-soft)}
+  .namebox{display:flex;gap:8px;align-items:center;margin:14px 0 18px;background:var(--pink-soft);border-radius:14px;padding:10px 14px}
+  .namebox svg{width:16px;height:16px;flex:none;color:var(--pink)}
+  .namebox span{font-size:13px;color:var(--ink-soft)}
+  .namebox input{flex:1;border:none;background:transparent;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;font-size:14px;color:var(--ink);outline:none;min-width:0}
+  .love-msg{display:none;font-family:Georgia,'Times New Roman',serif;font-size:14px;color:var(--pink);background:var(--pink-soft);padding:10px 14px;border-radius:14px;margin-bottom:16px;text-align:center}
+  .love-msg.show{display:block}
+  .toprow{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+  select{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;font-size:14px;padding:9px 14px;border-radius:100px;border:1px solid var(--line);background:var(--panel);color:var(--ink);min-width:190px}
+  .stats{display:flex;gap:14px;align-items:center;font-family:'Courier New',Consolas,monospace;font-size:14px}
+  .stat{display:flex;align-items:center;gap:6px}
+  .stat.streak{color:var(--gold)}
+  .stat.score{color:var(--teal)}
+  .track{height:8px;border-radius:100px;background:var(--line);overflow:hidden;margin-bottom:22px}
+  .fill{height:100%;width:0%;background:var(--teal);transition:width .35s ease}
+
+  .stage{perspective:1400px;margin-bottom:16px}
+  .flip-hint{text-align:center;font-size:12px;color:var(--ink-soft);margin:0 0 10px;font-family:'Courier New',Consolas,monospace;letter-spacing:.02em}
+  .card{
+    position:relative;min-height:230px;border-radius:18px;cursor:pointer;
+    transform-style:preserve-3d;transition:transform .5s cubic-bezier(.4,.2,.2,1);
+  }
+  .card.flipped{transform:rotateY(180deg)}
+  .face{
+    position:absolute;inset:0;backface-visibility:hidden;border-radius:18px;
+    border:1px solid var(--line);background:var(--panel);padding:26px 24px;
+    display:flex;flex-direction:column;overflow-y:auto;
+  }
+  .face::before{content:"";position:absolute;top:-30px;right:-30px;width:110px;height:110px;border-radius:50%;background:var(--gold-soft);opacity:.6;pointer-events:none}
+  .face.back{transform:rotateY(180deg);background:var(--ok-soft)}
+  .topic-tag{
+    position:relative;display:inline-block;font-family:'Courier New',Consolas,monospace;font-size:11px;
+    letter-spacing:.04em;text-transform:uppercase;color:var(--teal);background:var(--ok-soft);
+    padding:4px 10px;border-radius:100px;margin-bottom:14px;align-self:flex-start;flex:none;
+  }
+  .face.back .topic-tag{background:var(--panel)}
+  .qtext{position:relative;font-family:Georgia,'Times New Roman',serif;font-size:19px;line-height:1.45;font-weight:600;margin:0;flex:1;display:flex;align-items:center}
+  .atext{position:relative;font-size:15px;line-height:1.65;color:var(--ink);margin:0}
+  .tapme{position:relative;font-size:12px;color:var(--ink-soft);margin-top:auto;text-align:right;flex:none;padding-top:10px}
+
+  .actions{display:flex;gap:10px;margin-top:4px}
+  .actions.hidden{visibility:hidden}
+  button.know{
+    flex:1;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;font-weight:500;font-size:14px;padding:13px 16px;
+    border-radius:12px;border:1px solid var(--ok);background:var(--ok-soft);color:var(--ok);cursor:pointer;
+  }
+  button.dontknow{
+    flex:1;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;font-weight:500;font-size:14px;padding:13px 16px;
+    border-radius:12px;border:1px solid var(--bad);background:var(--bad-soft);color:var(--bad);cursor:pointer;
+  }
+  .milestone{display:none;margin-top:14px;padding:12px 16px;border-radius:12px;background:var(--pink-soft);color:var(--pink);font-family:Georgia,'Times New Roman',serif;font-size:14px;text-align:center}
+  .milestone.show{display:block}
+  .endstate{text-align:center;padding:40px 0;margin:auto}
+  .endstate .big{font-family:Georgia,'Times New Roman',serif;font-size:21px;font-weight:600;margin:0 0 6px}
+  .endstate p{color:var(--ink-soft);margin:0;font-size:14px}
+  button.ghost{
+    font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;font-weight:500;font-size:14px;padding:11px 20px;border-radius:100px;
+    border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer;margin-top:16px;
+  }
+  footer{text-align:center;margin-top:22px;font-size:12px;color:var(--ink-soft)}
+  .heart-fall{position:fixed;top:-20px;pointer-events:none;font-size:18px;color:var(--pink);animation:fall 2.6s linear forwards;z-index:50}
+  @keyframes fall{ to{ transform:translateY(105vh) rotate(30deg); opacity:0.2; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <button class="iconbtn" id="themeBtn" aria-label="Cambiar tema">
+      <svg id="themeIcon" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+    </button>
+  </div>
+
+  <header>
+    <div class="mark">
+      <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M12 2V10M12 10L5 20M12 10L19 20" stroke="#EFF4EC" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </div>
+    <div>
+      <h1>Inmunología — modo oral</h1>
+      <p>Respuestas desarrolladas, para practicar como en la mesa de la UBA</p>
+    </div>
+  </header>
+
+  <div class="namebox">
+    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 21s-8-4.5-8-11a5 5 0 0 1 9-3 5 5 0 0 1 9 3c0 6.5-8 11-8 11z"/></svg>
+    <span>Para:</span>
+    <input id="nameInput" type="text" placeholder="escribí tu nombre para personalizar" maxlength="24">
+  </div>
+
+  <div class="love-msg" id="loveMsg"></div>
+
+  <div class="toprow">
+    <select id="topicSel"></select>
+    <div class="stats">
+      <span class="stat streak">🔥 <span id="streak">0</span></span>
+      <span class="stat score">SABIDAS <span id="score">0</span></span>
+    </div>
+  </div>
+
+  <div class="track"><div class="fill" id="bar"></div></div>
+
+  <p class="flip-hint" id="flipHint">tocá la tarjeta para ver el desarrollo completo</p>
+  <div class="stage">
+    <div class="card" id="card">
+      <div class="face front" id="faceFront"></div>
+      <div class="face back" id="faceBack"></div>
+    </div>
+  </div>
+
+  <div class="actions" id="actions">
+    <button class="dontknow" id="dontKnowBtn">A repasar</button>
+    <button class="know" id="knowBtn">La tengo ✓</button>
+  </div>
+
+  <div class="milestone" id="milestone"></div>
+
+  <div style="text-align:center">
+    <button class="ghost" id="restartBtn" style="display:none">Reiniciar</button>
+  </div>
+
+  <footer>Basado en el temario de inmunología de la UBA · respuestas estilo desarrollo oral · hecho con cariño</footer>
+</div>
+
+<script>
+const SUN = '<circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>';
+const MOON = '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>';
+
+const ENCOURAGE = [
+  "vas increíble, seguí así",
+  "cada tarjeta te acerca más a la UBA",
+  "sos una crack estudiando esto",
+  "con esa cabeza vas a ser una gran médica",
+  "orgulloso/a de cómo te tomás esto en serio",
+  "un poquito más y lo tenés dominado"
+];
+
+const BANK = {
+"Inmunidad innata": [
+{q:"Explique que es la inmunidad innata y cuales son sus principales componentes.",a:"La inmunidad innata es la primera línea de defensa del organismo, presente desde el nacimiento, de acción inmediata y sin especificidad fina por un patógeno en particular, ni memoria inmunológica. Sus componentes se dividen en barreras físico-químicas, como la piel y las mucosas con su moco y pH ácido, componentes celulares, como neutrófilos, macrófagos, células dendríticas, células NK, eosinófilos y mastocitos, y componentes humorales, como el sistema del complemento, las proteínas de fase aguda y los interferones. A diferencia de la inmunidad adaptativa, reconoce patrones moleculares conservados en los microorganismos, los llamados PAMPs, a través de receptores de reconocimiento de patrones como los receptores tipo Toll. Su función principal es contener la infección en las primeras horas, mientras se activa la respuesta adaptativa, que es más lenta pero específica. Además, la inmunidad innata no solo actúa de manera autónoma, sino que también instruye y modula a la respuesta adaptativa, por ejemplo a través de la presentación antigénica que realizan las células dendríticas."},
+{q:"Desarrolle el rol de los receptores tipo Toll en la respuesta inmune.",a:"Los receptores tipo Toll, o TLR, son una familia de receptores de reconocimiento de patrones que se expresan tanto en la membrana plasmática como en compartimentos endosomales de células como macrófagos, células dendríticas y células epiteliales. Reconocen patrones moleculares asociados a patógenos, conocidos como PAMPs, que son estructuras conservadas y esenciales para la supervivencia microbiana, como el lipopolisacárido de bacterias gram negativas, reconocido por TLR4, o ácidos nucleicos virales, reconocidos por TLR3, 7, 8 y 9 en endosomas. Cuando el TLR reconoce su ligando, se activan vías de señalización intracelular, principalmente a través de proteínas adaptadoras como MyD88 o TRIF, que terminan activando factores de transcripción como NF-kB e IRF, lo que lleva a la producción de citocinas proinflamatorias y de interferones tipo I. De esta manera, los TLR no solo inician la respuesta innata local, sino que también son un puente fundamental hacia la activación de la inmunidad adaptativa, ya que la activación de las células dendríticas vía TLR aumenta la expresión de moléculas coestimuladoras necesarias para activar linfocitos T naive."},
+{q:"Explique el rol del neutrófilo en la respuesta inmune innata.",a:"El neutrófilo es el leucocito más abundante en sangre periférica y la primera célula fagocítica reclutada en el sitio de una infección aguda, generalmente dentro de las primeras horas. Su reclutamiento depende de un proceso ordenado de rodamiento, adhesión firme y diapédesis a través del endotelio activado, guiado por quimiocinas y moléculas de adhesión como selectinas e integrinas. Una vez en el tejido, el neutrófilo fagocita al microorganismo, lo interna en un fagosoma que se fusiona con gránulos que contienen enzimas microbicidas, y lo destruye mediante mecanismos oxidativos, como la explosión respiratoria dependiente de NADPH oxidasa, y no oxidativos, como defensinas y lisozima. Además, los neutrófilos pueden liberar trampas extracelulares de cromatina, conocidas como NETs, que inmovilizan y destruyen microorganismos extracelulares. Su vida media es corta, y tras cumplir su función mueren por apoptosis, siendo luego removidos por macrófagos, lo cual es importante para la resolución ordenada de la inflamación."},
+{q:"Que son las celulas NK y cual es su mecanismo de reconocimiento del blanco a eliminar.",a:"Las células NK, o natural killer, son linfocitos de la inmunidad innata capaces de destruir células infectadas por virus y células tumorales sin necesidad de sensibilización previa ni restricción por MHC. Su mecanismo de reconocimiento se basa en un balance entre señales activadoras e inhibidoras que reciben a través de distintos receptores en su superficie. Los receptores inhibidores, como los KIR, reconocen moléculas MHC de clase I normales presentes en células sanas, lo que mantiene a la NK en reposo. Cuando una célula pierde la expresión de MHC I, como ocurre frecuentemente en infecciones virales o en tumores como mecanismo de escape inmune, se pierde esa señal inhibitoria, y predominan las señales activadoras, lo que se conoce como el principio del missing self. Esto dispara la liberación de perforinas y granzimas, que inducen apoptosis en la célula blanco, de manera análoga a como actúan los linfocitos T citotóxicos, pero sin necesidad de reconocimiento antigénico específico previo."},
+{q:"Compare las tres vias de activacion del sistema del complemento.",a:"El sistema del complemento puede activarse por tres vías que convergen en la formación de C3 convertasa y, finalmente, en el complejo de ataque de membrana. La vía clásica se activa cuando C1q reconoce complejos antígeno-anticuerpo, típicamente IgM o IgG unidas a la superficie de un patógeno, por lo que depende de la inmunidad adaptativa humoral. La vía de las lectinas es similar en su mecanismo, pero en lugar de anticuerpos, utiliza una lectina de unión a manosa, la MBL, que reconoce residuos de manosa en la superficie microbiana, activando proteasas asociadas que a su vez activan el complemento, sin necesidad de anticuerpos. La vía alternativa es la más antigua evolutivamente y se activa de forma espontánea y continua a baja intensidad sobre cualquier superficie, pero se amplifica selectivamente sobre superficies microbianas que carecen de los reguladores inhibitorios presentes en las células propias. Las tres vías convergen en la formación de C3 convertasa, que cliva C3 en C3a y C3b, y este último participa en la formación de C5 convertasa, dando inicio a la vía terminal común que culmina en la lisis de la célula blanco."}
+],
+"Complemento": [
+{q:"Desarrolle las funciones biologicas del sistema del complemento.",a:"El sistema del complemento cumple tres funciones biológicas principales. La primera es la opsonización, en la cual fragmentos como C3b se depositan sobre la superficie del patógeno y son reconocidos por receptores de complemento en fagocitos, facilitando la fagocitosis. La segunda es la generación de anafilotoxinas, como C3a y C5a, pequeños péptidos que se liberan durante la activación y que actúan como potentes mediadores de la inflamación, reclutando neutrófilos, aumentando la permeabilidad vascular y activando mastocitos. La tercera función es la citólisis directa, mediante la formación del complejo de ataque de membrana, compuesto por C5b, C6, C7, C8 y múltiples moléculas de C9, que se inserta en la membrana de la célula blanco formando un poro que provoca su lisis osmótica. Además, el complemento tiene un rol en la eliminación de complejos inmunes circulantes y en la modulación de la respuesta adaptativa, ya que el receptor de complemento CR2 en linfocitos B potencia la señal del receptor de célula B cuando el antígeno está opsonizado con C3d."},
+{q:"Explique que es el complejo de ataque de membrana y como se forma.",a:"El complejo de ataque de membrana, o MAC, es el efector final común de las tres vías de activación del complemento, cuya función es lisar directamente la célula blanco. Se forma a partir de la vía terminal, que comienza cuando la C5 convertasa cliva a C5 en C5a, una potente anafilotoxina, y C5b, que queda unido a la membrana. A partir de ahí, C5b recluta secuencialmente a C6, C7 y C8, formando un complejo que se inserta en la bicapa lipídica de la membrana celular. Finalmente, múltiples moléculas de C9 se polimerizan alrededor de este complejo, formando un poro transmembrana estable. Este poro rompe el equilibrio osmótico de la célula, permitiendo la entrada masiva de agua e iones, lo que provoca la lisis celular. Este mecanismo es particularmente eficaz contra bacterias gram negativas, como Neisseria, motivo por el cual los pacientes con déficit de los componentes terminales del complemento tienen mayor susceptibilidad a infecciones meningocócicas recurrentes."},
+{q:"Que son las anafilotoxinas y cual es su rol en la inflamacion.",a:"Las anafilotoxinas son fragmentos pequeños generados durante la activación del complemento, principalmente C3a y C5a, que si bien no participan directamente en la destrucción del patógeno, cumplen un rol fundamental como mediadores solubles de la inflamación. Ambas actúan uniéndose a receptores acoplados a proteína G en mastocitos y basófilos, provocando su degranulación y la liberación de histamina, lo que genera vasodilatación y aumento de la permeabilidad vascular, contribuyendo a los signos clásicos de la inflamación. Además, C5a es un potente agente quimiotáctico para neutrófilos, favoreciendo su reclutamiento hacia el sitio de la infección, y también incrementa la expresión de moléculas de adhesión en el endotelio, facilitando la extravasación leucocitaria. Por su capacidad de generar una respuesta inflamatoria intensa, una activación descontrolada o sistémica del complemento, con liberación masiva de anafilotoxinas, puede contribuir a cuadros de shock o a daño tisular en enfermedades mediadas por complejos inmunes."},
+{q:"Explique la via de las lectinas de activacion del complemento.",a:"La vía de las lectinas es una de las tres formas de activar el sistema del complemento, y se caracteriza por ser independiente de anticuerpos, lo cual la ubica funcionalmente junto a la inmunidad innata. Su proteína iniciadora es la lectina de unión a manosa, o MBL, una proteína plasmática que reconoce específicamente residuos de manosa y otros azúcares que se disponen en patrones repetitivos característicos de la superficie de muchos microorganismos, pero que no están expuestos de esta forma en las células del propio organismo. Cuando la MBL se une a estos residuos, activa a unas proteasas asociadas llamadas MASP, que cumplen una función análoga a C1r y C1s de la vía clásica, clivando C4 y C2 para formar la C3 convertasa. A partir de ese punto, la vía converge con la clásica y la alternativa en la cascada común que lleva a la opsonización, la generación de anafilotoxinas y finalmente a la formación del complejo de ataque de membrana. Esta vía es especialmente relevante en neonatos, en quienes la inmunidad adaptativa todavía es inmadura, y su déficit se asocia a mayor susceptibilidad a infecciones recurrentes."}
+],
+"Antígenos y MHC": [
+{q:"Explique las diferencias entre las moleculas MHC de clase I y clase II.",a:"Las moléculas del complejo mayor de histocompatibilidad, o MHC, son glicoproteínas de membrana encargadas de presentar péptidos a los linfocitos T, y se dividen en dos clases con diferencias importantes. Las moléculas MHC de clase I se expresan en prácticamente todas las células nucleadas del organismo y presentan péptidos de origen endógeno, es decir, sintetizados dentro de la propia célula, como proteínas virales en una célula infectada o proteínas tumorales alteradas, procesados en el proteosoma y transportados al retículo endoplásmico mediante el transportador TAP. Estos péptidos son reconocidos por linfocitos T CD8+ citotóxicos, que eliminan directamente a la célula presentadora si el péptido es reconocido como extraño. Las moléculas MHC de clase II, en cambio, se expresan de manera constitutiva solo en células presentadoras de antígeno profesionales, como células dendríticas, macrófagos y linfocitos B, y presentan péptidos de origen exógeno, obtenidos por endocitosis y procesados en compartimentos endosomales. Estos péptidos son reconocidos por linfocitos T CD4+ helper, que no destruyen a la célula sino que la activan o colaboran con ella, por ejemplo activando al macrófago o ayudando al linfocito B a producir anticuerpos."},
+{q:"Desarrolle la importancia clinica del sistema HLA.",a:"El sistema HLA es la denominación humana del complejo mayor de histocompatibilidad, ubicado en el brazo corto del cromosoma 6, y se caracteriza por ser el sistema genético más polimórfico conocido en humanos, con cientos de variantes alélicas posibles para cada uno de sus genes. Esta enorme diversidad tiene varias implicancias clínicas relevantes. En primer lugar, es la base de la compatibilidad en trasplantes de órganos y de médula ósea, ya que cuanto mayor sea la similitud HLA entre donante y receptor, menor es el riesgo de rechazo o de enfermedad de injerto contra huésped. En segundo lugar, ciertos alelos HLA se asocian de manera significativa a mayor riesgo de desarrollar determinadas enfermedades autoinmunes, como el HLA-B27 con la espondilitis anquilosante o el HLA-DR con la artritis reumatoidea, probablemente porque esos alelos presentan de manera más eficiente péptidos propios o mimetizados que generan una respuesta autorreactiva. Finalmente, el HLA también es relevante en medicina forense y en estudios de paternidad, dada su altísima variabilidad interindividual, aunque hoy esos usos fueron reemplazados en gran parte por estudios de ADN más específicos."},
+{q:"Explique que es un hapteno y por que no es inmunogenico por si solo.",a:"Un hapteno es una molécula de bajo peso molecular que, si bien puede ser reconocida específicamente por un anticuerpo, no es capaz por sí sola de generar una respuesta inmune, es decir, no es inmunogénica, aunque sí es antigénica. Esto se debe a que, para activar a un linfocito B y desencadenar una respuesta de anticuerpos con memoria, generalmente se requiere también la colaboración de un linfocito T helper, y este solo puede reconocer péptidos presentados en el contexto de MHC de clase II, algo que una molécula pequeña como un hapteno no puede lograr por sus dimensiones. Sin embargo, cuando el hapteno se une covalentemente a una proteína transportadora, o carrier, de mayor tamaño, el conjugado hapteno-carrier sí puede ser procesado y presentado, permitiendo que un linfocito T helper específico para un péptido del carrier brinde la ayuda necesaria al linfocito B que reconoce al hapteno, generándose así una respuesta inmune completa. Este concepto es clínicamente relevante, por ejemplo, en las reacciones alérgicas a fármacos, donde pequeñas moléculas actúan como haptenos al unirse a proteínas plasmáticas propias."}
+],
+"Inmunidad adaptativa": [
+{q:"Compare la respuesta inmune primaria y secundaria.",a:"La respuesta inmune primaria es la que se genera ante el primer contacto del sistema inmune con un antígeno determinado, y se caracteriza por tener un período de latencia relativamente largo, de varios días, ya que requiere la activación, expansión clonal y diferenciación de linfocitos naive específicos. En esta respuesta primaria, el anticuerpo predominante inicialmente es la IgM, de menor afinidad, y recién más adelante aparece IgG u otros isotipos, en menor cantidad. La respuesta inmune secundaria, en cambio, ocurre ante un segundo encuentro con el mismo antígeno, y gracias a la existencia de linfocitos T y B de memoria generados durante la respuesta primaria, es mucho más rápida, ya que el período de latencia se acorta considerablemente, más intensa en magnitud, y produce anticuerpos de mayor afinidad, principalmente IgG, gracias al proceso de maduración de la afinidad que ocurrió en el centro germinal durante la respuesta primaria. Este fenómeno es la base biológica de la inmunización mediante vacunas, ya que buscamos generar una respuesta primaria controlada para que, ante la exposición real al patógeno, el organismo monte una respuesta secundaria rápida y eficaz."},
+{q:"Explique la diferencia entre organos linfoides primarios y secundarios, con ejemplos.",a:"Los órganos linfoides se clasifican en primarios y secundarios según su función en el desarrollo del sistema inmune. Los órganos linfoides primarios son aquellos donde ocurre la generación y maduración de los linfocitos a partir de precursores hematopoyéticos, un proceso que incluye el reordenamiento de los genes del receptor antigénico y los procesos de selección que garantizan la funcionalidad y la tolerancia central. Los ejemplos principales son el timo, donde maduran los linfocitos T, y la médula ósea, donde maduran los linfocitos B, y donde además se originan todos los precursores linfoides. Los órganos linfoides secundarios, en cambio, son los sitios anatómicos donde los linfocitos ya maduros, pero naive, entran en contacto con el antígeno y con las células presentadoras de antígeno, iniciándose así la respuesta inmune adaptativa. Entre ellos se incluyen los ganglios linfáticos, que filtran la linfa proveniente de los tejidos, el bazo, que filtra la sangre y responde a antígenos sanguíneos, y el tejido linfoide asociado a mucosas, o MALT, que incluye las placas de Peyer, las amígdalas y otros acúmulos linfoides distribuidos en las superficies mucosas."},
+{q:"Explique como se genera la diversidad de los receptores de antigeno de linfocitos T y B.",a:"La diversidad de los receptores antigénicos, tanto el receptor de célula T como el de célula B, se genera mediante un proceso llamado recombinación somática V(D)J, que ocurre durante la maduración de estos linfocitos en el timo y en la médula ósea respectivamente. Los genes que codifican para las regiones variables de estos receptores no están completos en la línea germinal, sino que están organizados en múltiples segmentos génicos separados, llamados V, D y J, cada uno presente en múltiples copias con pequeñas variaciones. Durante el desarrollo linfocitario, las enzimas RAG1 y RAG2 reconocen secuencias señal específicas y catalizan la recombinación, uniendo al azar un segmento V, uno D, cuando corresponde, y uno J, eliminando el ADN intermedio. Además, se agrega diversidad adicional mediante la inserción y eliminación aleatoria de nucleótidos en las uniones entre segmentos, un proceso llamado diversidad juncional, mediado en parte por la enzima deoxinucleotidil transferasa terminal. La combinación de estos mecanismos permite generar, a partir de un número limitado de genes, un repertorio de receptores que supera teóricamente los millones de especificidades distintas, lo cual es la base molecular de la capacidad del sistema inmune adaptativo de reconocer prácticamente cualquier antígeno posible."}
+],
+"Ontogenia T": [
+{q:"Desarrolle el proceso de maduracion de los linfocitos T en el timo, desde el precursor hasta el linfocito maduro.",a:"La maduración de los linfocitos T comienza cuando progenitores linfoides originados en la médula ósea migran hacia el timo a través de la circulación sanguínea. Al ingresar, estas células se denominan timocitos y transitan por distintas etapas definidas según la expresión de los correceptores CD4 y CD8. La primera etapa es la de timocito doble negativo, que no expresa ni CD4 ni CD8, y ocurre en la corteza tímica externa, donde comienza el reordenamiento de los genes del receptor de célula T, primero de la cadena beta. Si este reordenamiento es exitoso, el timocito avanza a la etapa de doble positivo, expresando tanto CD4 como CD8, que es la etapa más numerosa, y ocurre en la corteza tímica, donde también se completa el reordenamiento de la cadena alfa del receptor. En esta etapa doble positiva, los timocitos son sometidos a la selección positiva, en la cual las células epiteliales corticales tímicas les presentan péptidos propios en el contexto de MHC propio, y solo sobreviven aquellos timocitos capaces de reconocer con afinidad intermedia a estas moléculas MHC, lo que también determina si el linfocito se diferenciará hacia CD4 o CD8 simple positivo, según reconozca MHC clase II o clase I respectivamente. Finalmente, los timocitos simples positivos migran a la médula tímica, donde son sometidos a la selección negativa, en la cual células epiteliales medulares, gracias a la expresión del gen AIRE, presentan una amplia variedad de antígenos propios de tejidos periféricos, y aquellos timocitos que reconocen estos antígenos propios con demasiada afinidad son eliminados por apoptosis, garantizando así la tolerancia central. Los timocitos que superan ambas selecciones egresan del timo como linfocitos T naive maduros, CD4 o CD8 simples positivos, hacia la circulación periférica."},
+{q:"Explique en que consisten la seleccion positiva y la seleccion negativa en el timo.",a:"La selección positiva y la selección negativa son dos procesos secuenciales y complementarios que ocurren durante la maduración tímica de los linfocitos T, cuyo objetivo es generar un repertorio de células T funcional y a la vez tolerante a lo propio. La selección positiva ocurre en la corteza tímica, sobre los timocitos doble positivos, y consiste en la evaluación de la capacidad de su receptor de célula T de reconocer, con afinidad intermedia, moléculas MHC propias presentadas por las células epiteliales corticales tímicas. Aquellos timocitos cuyo receptor no reconoce en absoluto al MHC propio no reciben señales de supervivencia y mueren por apoptosis, por muerte por negligencia, mientras que los que sí lo reconocen sobreviven y además esta selección determina su linaje CD4 o CD8. La selección negativa, en cambio, ocurre posteriormente en la médula tímica, y evalúa si el receptor de célula T reconoce con demasiada afinidad antígenos propios, presentados por células epiteliales medulares gracias a la acción del gen regulador AIRE, y también por células dendríticas tímicas. Aquellos timocitos fuertemente autorreactivos son eliminados por apoptosis, un proceso llamado deleción clonal, mientras que algunos, en lugar de morir, pueden diferenciarse hacia linfocitos T reguladores. En conjunto, ambos procesos aseguran que solo egresen del timo linfocitos capaces de reconocer MHC propio, pero tolerantes a los antígenos propios presentados en ese contexto."}
+],
+"Ontogenia B": [
+{q:"Desarrolle el proceso de maduracion de los linfocitos B en la medula osea.",a:"La maduración de los linfocitos B ocurre íntegramente en la médula ósea del adulto, a partir de precursores linfoides comunes, y transita por diversas etapas definidas principalmente por el estado de reordenamiento de los genes de inmunoglobulina. En la etapa de célula pro-B, comienza el reordenamiento de los segmentos génicos de la cadena pesada de inmunoglobulina, un proceso análogo al del receptor de célula T, mediado también por las enzimas RAG1 y RAG2. Si este reordenamiento es exitoso, la célula expresa una cadena pesada mu, que se asocia a una cadena liviana sustituta, formando el pre-BCR, lo que marca la transición a la etapa de célula pre-B y confirma la funcionalidad del reordenamiento, además de inducir la proliferación clonal de esa célula. Posteriormente comienza el reordenamiento de la cadena liviana, kappa o lambda, y una vez completado, la célula expresa un receptor de célula B completo, con IgM de membrana, pasando a ser un linfocito B inmaduro. En esta etapa, el linfocito B inmaduro es sometido a un chequeo de tolerancia central, en el cual, si reconoce con alta afinidad un antígeno propio presente en la médula ósea, puede sufrir edición del receptor, es decir, un nuevo reordenamiento de la cadena liviana que cambia su especificidad, y si esto falla, la célula muere por apoptosis. Finalmente, el linfocito B madura por completo, coexpresando IgM e IgD de membrana, y egresa hacia la periferia como linfocito B naive, listo para encontrarse con su antígeno específico en los órganos linfoides secundarios."},
+{q:"Explique los mecanismos de tolerancia central en el linfocito B.",a:"La tolerancia central en el linaje B es el conjunto de mecanismos que actúan durante la maduración de los linfocitos B en la médula ósea, con el objetivo de eliminar o corregir clones que reconocen con alta afinidad antígenos propios presentes en ese microambiente. Cuando un linfocito B inmaduro, que expresa por primera vez un receptor de célula B completo en su superficie, reconoce fuertemente un autoantígeno, el mecanismo preferido es la edición del receptor, o receptor editing, en el cual las enzimas RAG se reactivan y permiten un nuevo reordenamiento de la cadena liviana, kappa o lambda, generando así una nueva especificidad que, si ya no reconoce lo propio, permite que la célula continúe su maduración normalmente. Si este proceso de edición falla repetidamente y no logra generar un receptor no autorreactivo, la célula es eliminada por apoptosis, un proceso llamado deleción clonal. Existe además un tercer mecanismo, menos frecuente, llamado anergia, en el cual la célula autorreactiva no muere pero queda funcionalmente inactiva, incapaz de responder incluso si luego se activara adecuadamente. Estos mecanismos son complementarios a los de tolerancia periférica y son fundamentales para prevenir el desarrollo de autoinmunidad mediada por anticuerpos."}
+],
+"Linfocitos T": [
+{q:"Compare los perfiles de diferenciacion Th1 y Th2 de los linfocitos T helper.",a:"Los linfocitos T CD4+ helper naive, una vez activados, pueden diferenciarse hacia distintos subtipos funcionales según el microambiente de citocinas presente al momento de su activación, siendo Th1 y Th2 los dos perfiles clásicos descriptos. La diferenciación hacia Th1 es inducida principalmente por IL-12, producida por células dendríticas y macrófagos activados, y depende del factor de transcripción T-bet. Los linfocitos Th1 producen fundamentalmente IFN-gamma, que activa a los macrófagos potenciando su capacidad microbicida, por lo que este perfil es central en la respuesta contra patógenos intracelulares, como micobacterias y otros microorganismos que sobreviven dentro de fagocitos. La diferenciación hacia Th2, en cambio, es inducida por IL-4 en el microambiente inicial, y depende del factor de transcripción GATA3. Los linfocitos Th2 producen IL-4, IL-5 e IL-13, citocinas que favorecen el cambio de clase de inmunoglobulinas hacia IgE, la activación y reclutamiento de eosinófilos, y en general este perfil es central en la respuesta contra parásitos helmintos extracelulares, aunque también está fuertemente implicado en la fisiopatología de las enfermedades alérgicas. Ambos perfiles se inhiben mutuamente, ya que el IFN-gamma de Th1 suprime la diferenciación Th2 y viceversa, lo que genera una polarización relativamente estable de la respuesta según el contexto inicial de la infección."},
+{q:"Explique la funcion y los mecanismos de accion de los linfocitos T reguladores.",a:"Los linfocitos T reguladores, o Treg, son una subpoblación especializada de linfocitos T CD4+ cuya función principal es suprimir y controlar las respuestas inmunes, tanto para mantener la tolerancia a lo propio como para limitar el daño tisular durante una respuesta inflamatoria normal. Se caracterizan por la expresión del factor de transcripción FoxP3, que es el regulador maestro de su programa de diferenciación y función, y también expresan de manera constitutiva la cadena alfa del receptor de IL-2, o CD25. Existen Treg de origen tímico, generadas durante la selección negativa a partir de timocitos con afinidad intermedia-alta por antígenos propios, que en lugar de morir se diferencian hacia este linaje regulador, y Treg de origen periférico, inducidas en tejidos periféricos, frecuentemente en presencia de TGF-beta. Los mecanismos por los cuales las Treg ejercen su función supresora son múltiples, e incluyen la secreción de citocinas inmunosupresoras como IL-10 y TGF-beta, el consumo competitivo de IL-2 del microambiente gracias a su alta expresión de CD25, privando de ese factor de crecimiento a otros linfocitos T efectores, y la expresión de CTLA-4, que compite con CD28 por la unión a las moléculas coestimuladoras B7 en las células presentadoras de antígeno, disminuyendo así la activación de linfocitos T efectores. Un defecto congénito en el gen FoxP3 provoca el síndrome IPEX, una enfermedad autoinmune multiorgánica grave y precoz, lo que demuestra la importancia crítica de esta población celular."}
+],
+"Linfocitos B y anticuerpos": [
+{q:"Desarrolle el proceso de cambio de clase de inmunoglobulinas y su regulacion.",a:"El cambio de clase de inmunoglobulinas, o class switching, es el proceso mediante el cual un linfocito B, que inicialmente expresa y secreta IgM, cambia el isotipo de anticuerpo que produce hacia IgG, IgA o IgE, sin modificar la especificidad antigénica, ya que la región variable que reconoce al antígeno se mantiene intacta y solo cambia la región constante de la cadena pesada. Este proceso ocurre principalmente en el centro germinal de los órganos linfoides secundarios, y depende de dos señales fundamentales. La primera es la interacción entre CD40 en el linfocito B y su ligando CD40L, expresado en el linfocito T helper folicular activado, una señal coestimuladora imprescindible sin la cual el cambio de clase no puede ocurrir, tal como se evidencia en el síndrome de hiper-IgM por deficiencia de CD40L. La segunda señal está dada por las citocinas presentes en el microambiente, que determinan hacia qué isotipo particular cambiará el linfocito B, por ejemplo IL-4 favorece el cambio hacia IgE, mientras que TGF-beta favorece el cambio hacia IgA. A nivel molecular, el cambio de clase involucra la enzima AID, la deaminasa inducida por activación, que genera roturas de doble cadena en el ADN que permiten la recombinación entre distintas regiones switch, eliminando los exones constantes intermedios y uniendo la región variable directamente al nuevo exón constante correspondiente al isotipo elegido."},
+{q:"Explique las funciones biologicas de cada isotipo de inmunoglobulina.",a:"Cada isotipo de inmunoglobulina cumple funciones biológicas particulares adaptadas a distintos contextos anatómicos y fisiológicos. La IgM es el primer anticuerpo producido en la respuesta primaria, se expresa como pentámero en su forma secretada, lo que le confiere gran capacidad de activar la vía clásica del complemento, aunque con menor afinidad individual por el antígeno. La IgG es el isotipo predominante en sangre en la respuesta secundaria, con alta afinidad gracias a la maduración en el centro germinal, y es la única inmunoglobulina capaz de atravesar la placenta activamente gracias al receptor FcRn, brindando inmunidad pasiva al feto y al recién nacido. La IgA es la inmunoglobulina predominante en las secreciones mucosas, como saliva, leche materna y secreciones intestinales y respiratorias, donde actúa principalmente neutralizando patógenos y toxinas sin generar una respuesta inflamatoria significativa, un mecanismo llamado exclusión inmune, y se secreta como dímero unido a un componente secretor que la protege de la degradación enzimática en las mucosas. La IgE, presente en concentraciones muy bajas en circulación, se une con altísima afinidad a receptores Fc-epsilon en mastocitos y basófilos, y su entrecruzamiento por el antígeno correspondiente desencadena la liberación de mediadores como la histamina, siendo central tanto en la defensa contra parásitos helmintos como en la fisiopatología de las reacciones alérgicas de hipersensibilidad tipo I."}
+],
+"Colaboración T-B": [
+{q:"Explique como se produce la colaboracion entre linfocitos T y B para generar una respuesta de anticuerpos de alta afinidad.",a:"La colaboración entre linfocitos T y B es un proceso central para generar una respuesta de anticuerpos madura, con cambio de clase y alta afinidad, y comienza cuando un linfocito B naive reconoce a su antígeno específico a través de su receptor de célula B. Tras este reconocimiento, el linfocito B internaliza el antígeno por endocitosis mediada por receptor, lo procesa y presenta péptidos derivados de él en el contexto de MHC de clase II en su superficie. Este linfocito B migra hacia el borde del folículo linfoide, donde puede encontrarse con un linfocito T CD4+ helper folicular, o Tfh, previamente activado por una célula dendrítica y que reconoce específicamente ese mismo péptido presentado por el linfocito B. Al reconocerse, el Tfh brinda ayuda cognada al linfocito B, fundamentalmente a través de la interacción CD40 con CD40L y mediante la secreción de citocinas como IL-21, que junto con otras citocinas del microambiente determinan el isotipo hacia el cual cambiará de clase. Esta interacción da inicio a la reacción del centro germinal, donde los linfocitos B proliferan intensamente y sufren hipermutación somática en los genes de sus inmunoglobulinas, mediada por la enzima AID, generando variantes con distinta afinidad por el antígeno. Aquellos clones con mayor afinidad son seleccionados positivamente por competencia por el antígeno presentado por células dendríticas foliculares y por la ayuda limitada de los Tfh, en un proceso llamado maduración de la afinidad, que finalmente da lugar a plasmocitos de vida larga y linfocitos B de memoria, con anticuerpos de alta afinidad y de la clase adecuada."}
+],
+"Hipersensibilidad": [
+{q:"Clasifique y compare los cuatro tipos de reacciones de hipersensibilidad segun la clasificacion de Gell y Coombs.",a:"Las reacciones de hipersensibilidad se clasifican clásicamente en cuatro tipos según el mecanismo inmunológico involucrado. La hipersensibilidad tipo I, o inmediata, está mediada por IgE unida a mastocitos y basófilos, cuyo entrecruzamiento por el antígeno provoca degranulación y liberación de histamina en minutos, siendo el mecanismo de las alergias clásicas, como la rinitis alérgica, el asma alérgica y la anafilaxia. La hipersensibilidad tipo II, o citotóxica, está mediada por anticuerpos IgG o IgM dirigidos contra antígenos presentes en la superficie de células propias o de la matriz extracelular, lo que provoca daño tisular por activación del complemento, citotoxicidad celular dependiente de anticuerpos, o por interferencia funcional del receptor, como ocurre en la anemia hemolítica autoinmune o en la miastenia gravis. La hipersensibilidad tipo III está mediada por el depósito de complejos antígeno-anticuerpo circulantes en los tejidos, especialmente en sitios de filtración como el glomérulo renal o las articulaciones, lo que activa el complemento localmente y genera una respuesta inflamatoria, siendo el mecanismo de la enfermedad del suero y de ciertas formas de glomerulonefritis. Finalmente, la hipersensibilidad tipo IV, o retardada, es la única mediada exclusivamente por células, principalmente linfocitos T CD4+ que reconocen al antígeno y reclutan macrófagos mediante la liberación de citocinas, o linfocitos T CD8+ citotóxicos directos, y se manifiesta clínicamente entre las 24 y 72 horas posteriores a la exposición, como ocurre en la dermatitis de contacto o en la reacción de Mantoux para el diagnóstico de tuberculosis."}
+],
+"Trasplante": [
+{q:"Compare los mecanismos y los tiempos de aparicion del rechazo hiperagudo, agudo y cronico en un trasplante de organo solido.",a:"El rechazo de un trasplante se clasifica según su mecanismo inmunológico y el tiempo de aparición en tres formas principales. El rechazo hiperagudo ocurre en minutos u horas tras la revascularización del injerto, y se debe a la presencia de anticuerpos preformados en el receptor, dirigidos contra antígenos del donante, típicamente del sistema ABO o anti-HLA generados por sensibilización previa, como embarazos, transfusiones o trasplantes anteriores. Estos anticuerpos activan inmediatamente la vía clásica del complemento sobre el endotelio vascular del injerto, provocando trombosis e infarto del órgano, por lo que hoy se previene con pruebas cruzadas previas al trasplante. El rechazo agudo ocurre típicamente entre días y semanas después del trasplante, y está mediado principalmente por linfocitos T del receptor que reconocen aloantígenos del donante, ya sea por la vía directa, reconociendo el MHC alogénico intacto presentado por células del propio donante, o por la vía indirecta, reconociendo péptidos del MHC del donante procesados y presentados por células presentadoras propias del receptor; también puede haber un componente humoral con formación de anticuerpos de novo. El rechazo crónico se desarrolla a lo largo de meses o años, y se caracteriza histológicamente por fibrosis progresiva y una vasculopatía obliterante del injerto, un proceso de daño inmunológico de baja intensidad pero sostenido en el tiempo, en el que participan tanto mecanismos celulares como humorales, y que constituye actualmente la principal causa de pérdida tardía de injertos."}
+],
+"Inmunodeficiencias": [
+{q:"Compare las principales inmunodeficiencias primarias humorales, celulares y combinadas, con un ejemplo de cada una.",a:"Las inmunodeficiencias primarias se clasifican según el componente del sistema inmune predominantemente afectado. Entre las inmunodeficiencias humorales, el ejemplo más frecuente es el déficit selectivo de IgA, en el cual los pacientes suelen presentar infecciones respiratorias y digestivas recurrentes, aunque muchos casos son asintomáticos; otro ejemplo es la agammaglobulinemia ligada al X, por mutación en la tirosina quinasa de Bruton, que impide la maduración de los linfocitos B más allá de la etapa pre-B, generando ausencia casi total de inmunoglobulinas e infecciones bacterianas graves y recurrentes desde los primeros meses de vida, cuando desaparece la protección pasiva de IgG materna. Entre las inmunodeficiencias celulares, el ejemplo clásico es el síndrome de DiGeorge, causado por una deleción del cromosoma 22 que provoca hipoplasia o aplasia tímica, con déficit variable de linfocitos T y susceptibilidad a infecciones virales, fúngicas y por gérmenes oportunistas. Finalmente, las inmunodeficiencias combinadas severas, o SCID, afectan tanto a linfocitos T como B, ya sea por defectos en citocinas comunes como la cadena gamma común del receptor de IL-2, o por déficit de adenosina deaminasa, y constituyen una urgencia pediátrica, ya que sin tratamiento mediante trasplante de médula ósea son incompatibles con la vida más allá del primer año, dado que el niño carece de toda capacidad de generar una respuesta adaptativa funcional."}
+],
+"Vacunas y tolerancia": [
+{q:"Compare los distintos tipos de vacunas y sus mecanismos inmunologicos.",a:"Las vacunas pueden clasificarse según su composición y el mecanismo inmunológico que inducen. Las vacunas a virus vivos atenuados, como la triple viral o la de fiebre amarilla, contienen microorganismos capaces de replicar pero con virulencia disminuida, por lo que simulan de manera muy cercana a la infección natural, generando una respuesta inmune robusta, con buena activación de inmunidad celular y humoral, y memoria duradera, aunque con la limitación de estar contraindicadas en pacientes inmunocomprometidos por el riesgo de que el microorganismo atenuado cause enfermedad. Las vacunas inactivadas o a subunidades, como la vacuna antigripal o la de hepatitis B, contienen el microorganismo muerto o solo fragmentos antigénicos purificados, por lo que son más seguras pero generan una respuesta inmune menos intensa y de menor duración, requiriendo generalmente varias dosis y el agregado de adyuvantes. Los adyuvantes, como las sales de aluminio, potencian la respuesta inmune activando la inmunidad innata, por ejemplo a través de receptores tipo Toll, lo que mejora la activación y maduración de las células presentadoras de antígeno y, en consecuencia, la magnitud de la respuesta adaptativa posterior. Más recientemente, las vacunas de ARN mensajero introducen la información genética para que las propias células del vacunado produzcan transitoriamente el antígeno, típicamente una proteína viral, generando una respuesta inmune que combina ventajas de las vacunas vivas en términos de activación celular, sin el riesgo de replicación de un microorganismo completo."},
+{q:"Explique los mecanismos de tolerancia periferica de los linfocitos T.",a:"La tolerancia periférica es el conjunto de mecanismos que actúan sobre linfocitos T maduros que ya egresaron del timo, con el objetivo de controlar aquellos clones autorreactivos que hayan escapado a la selección negativa central, y complementa así a la tolerancia central. Uno de los mecanismos principales es la anergia, que ocurre cuando un linfocito T reconoce a su antígeno específico, presentado por MHC, es decir recibe la señal uno, pero sin recibir simultáneamente la señal de coestimulación necesaria, típicamente la interacción entre CD28 en el linfocito T y B7 en la célula presentadora, lo que ocurre cuando la célula presentadora no está activada, como sucede fisiológicamente con la presentación de antígenos propios en condiciones normales; esto deja al linfocito T en un estado de inactivación funcional prolongada, incapaz de responder incluso ante una activación posterior adecuada. Otro mecanismo fundamental es la supresión activa mediada por linfocitos T reguladores, que como vimos, inhiben a los linfocitos T efectores autorreactivos mediante citocinas inmunosupresoras y otros mecanismos de contacto celular. Finalmente, existe la deleción clonal periférica, en la cual linfocitos T que reciben una activación crónica y excesiva, por ejemplo por exposición persistente a un antígeno, terminan muriendo por apoptosis inducida por activación, un mecanismo que también contribuye a limitar respuestas inmunes prolongadas y a mantener la homeostasis del repertorio linfocitario."}
+],
+"Citocinas": [
+{q:"Desarrolle las principales citocinas involucradas en la respuesta inmune y sus funciones biologicas.",a:"Las citocinas son proteínas de señalización que median la comunicación entre células del sistema inmune, y cada una cumple funciones relativamente específicas según la célula productora y el receptor blanco. La IL-2 es producida principalmente por linfocitos T CD4+ activados y actúa como el principal factor de crecimiento autocrino y paracrino de los linfocitos T, promoviendo su proliferación clonal tras la activación antigénica. El IFN-gamma, producido por linfocitos Th1 y por células NK, es la citocina activadora de macrófagos por excelencia, potenciando su capacidad microbicida y siendo central en la respuesta contra patógenos intracelulares. La IL-4 es la citocina definitoria del perfil Th2, y dirige tanto la diferenciación hacia ese linaje como el cambio de clase de inmunoglobulinas hacia IgE. El TNF-alfa, producido principalmente por macrófagos activados, es un mediador clave de la inflamación aguda y de la respuesta a endotoxinas bacterianas, pudiendo generar fiebre, y en concentraciones muy elevadas, shock séptico. El TGF-beta tiene un rol predominantemente inmunorregulador y antiinflamatorio, favoreciendo la diferenciación de linfocitos T reguladores y el cambio de clase hacia IgA en mucosas. Finalmente, los interferones tipo I, alfa y beta, son producidos por prácticamente cualquier célula infectada por un virus, y actúan de manera paracrina induciendo un estado antiviral en las células vecinas, además de activar a las células NK."}
+],
+"Órganos linfoides": [
+{q:"Describa la organizacion estructural y funcional del ganglio linfatico.",a:"El ganglio linfático es un órgano linfoide secundario encapsulado, organizado en zonas funcionalmente especializadas, cuya arquitectura está diseñada para optimizar el encuentro entre antígenos y linfocitos específicos. La linfa proveniente de los tejidos periféricos ingresa por vasos linfáticos aferentes hacia el seno subcapsular, arrastrando consigo antígenos solubles y células dendríticas que capturaron antígeno en los tejidos. La corteza externa contiene los folículos linfoides, ricos en linfocitos B, que en su estado activado desarrollan centros germinales, donde ocurre la proliferación, la hipermutación somática y la selección de los linfocitos B de mayor afinidad, con ayuda de linfocitos T helper foliculares y de células dendríticas foliculares que retienen antígeno en su superficie. Por debajo de la corteza se encuentra la paracorteza, o zona T-dependiente, rica en linfocitos T y en células dendríticas migradas desde los tejidos, que presentan el antígeno capturado a los linfocitos T naive que circulan constantemente entre sangre y ganglio a través de las vénulas de endotelio alto. Finalmente, la médula del ganglio contiene principalmente plasmocitos, que secretan activamente los anticuerpos generados, y macrófagos, antes de que la linfa, ya filtrada, abandone el ganglio por el vaso linfático eferente hacia la circulación general."}
+],
+"Inflamación": [
+{q:"Compare la inflamacion aguda y la inflamacion cronica en cuanto a celulas involucradas, tiempo de evolucion y consecuencias tisulares.",a:"La inflamación aguda es una respuesta rápida y de corta duración frente a una injuria tisular o una infección, caracterizada clásicamente por los signos de rubor, calor, tumor, dolor y eventual pérdida de función, que se explican por la vasodilatación y el aumento de la permeabilidad vascular en el sitio afectado. El infiltrado celular predominante en las primeras veinticuatro a cuarenta y ocho horas es el neutrófilo, que actúa fagocitando microorganismos y restos celulares, y si el estímulo se resuelve, la inflamación aguda cede en pocos días, con reparación tisular completa o con mínima fibrosis. La inflamación crónica, en cambio, se desarrolla cuando el estímulo persiste en el tiempo, ya sea porque el agente causal no puede ser eliminado, como ciertas micobacterias, o por procesos autoinmunes sostenidos, y se prolonga durante semanas, meses o incluso años. En este caso, el infiltrado celular predominante cambia hacia un patrón mononuclear, con macrófagos, linfocitos y plasmocitos, y se acompaña frecuentemente de intentos simultáneos de reparación tisular, con proliferación de fibroblastos, depósito de colágeno y angiogénesis, lo que puede llevar a fibrosis y pérdida de la arquitectura y función normal del tejido. Un patrón particular de inflamación crónica es el granuloma, un agregado organizado de macrófagos activados, a veces transformados en células epitelioides o fusionados en células gigantes multinucleadas, que se forma típicamente cuando el sistema inmune no logra eliminar completamente al agente causal, como ocurre en la tuberculosis, rodeando y conteniendo al patógeno."}
+],
+"Inmunología tumoral": [
+{q:"Explique el concepto de inmunovigilancia tumoral y los principales mecanismos de escape inmune de los tumores.",a:"La inmunovigilancia tumoral es el concepto según el cual el sistema inmune es capaz de reconocer y eliminar de manera continua células que sufrieron transformación maligna, antes de que lleguen a constituir un tumor clínicamente detectable, siendo los linfocitos T citotóxicos y las células NK los principales efectores de este proceso, que reconocen neoantígenos derivados de mutaciones somáticas o la pérdida de expresión de MHC de clase I respectivamente. Sin embargo, muchos tumores logran finalmente desarrollarse clínicamente gracias a distintos mecanismos de escape inmune, desarrollados a lo largo de un proceso llamado inmunoedición, que incluye fases de eliminación, equilibrio y finalmente escape. Entre los mecanismos de escape se destaca la pérdida o disminución de la expresión de MHC de clase I en la superficie tumoral, lo que dificulta su reconocimiento por linfocitos T CD8+, aunque paradójicamente esto puede favorecer su reconocimiento por células NK, por lo que muchos tumores desarrollan mecanismos intermedios de evasión de ambas poblaciones. Otro mecanismo central es la sobreexpresión de ligandos de puntos de control inhibitorios, como PD-L1, que al unirse a PD-1 en los linfocitos T infiltrantes, los inactiva funcionalmente, un fenómeno llamado agotamiento o exhaustion de los linfocitos T. Además, muchos tumores generan un microambiente inmunosupresor, reclutando linfocitos T reguladores y células mieloides supresoras, y secretando citocinas inmunosupresoras como TGF-beta. Precisamente sobre este último mecanismo actúan los modernos inhibidores de puntos de control, como los anticuerpos anti-PD1 o anti-CTLA4, que buscan revertir farmacológicamente esta inactivación funcional y restaurar la capacidad citotóxica antitumoral del sistema inmune del paciente."}
+],
+"Inmunología de mucosas": [
+{q:"Explique el concepto de tolerancia oral y su importancia fisiologica.",a:"La tolerancia oral es el fenómeno inmunológico por el cual el sistema inmune asociado al intestino desarrolla una falta de respuesta activa, o supresión específica, frente a antígenos inocuos que ingresan por vía oral, principalmente proteínas de los alimentos y componentes de la microbiota comensal, evitando así una reacción inflamatoria innecesaria y potencialmente dañina frente a estos antígenos que el organismo encuentra de manera constante y en grandes cantidades. Este proceso ocurre principalmente en el tejido linfoide asociado al intestino, donde las células dendríticas de la lámina propia, en un microambiente rico en TGF-beta y ácido retinoico, capturan estos antígenos y los presentan de una manera que favorece la diferenciación de linfocitos T reguladores específicos, en lugar de una respuesta efectora inflamatoria, y también puede inducirse un estado de anergia o deleción clonal en los linfocitos T específicos, dependiendo de la dosis del antígeno. La importancia fisiológica de este mecanismo es doble, por un lado permite la coexistencia pacífica con la enorme carga de microbiota comensal beneficiosa que habita el intestino, y por otro lado, cuando este mecanismo falla, puede desarrollarse una respuesta inmune patológica contra antígenos alimentarios normalmente inocuos, como ocurre en la enfermedad celíaca frente al gluten, o contribuir al desarrollo de enfermedad inflamatoria intestinal frente a antígenos de la microbiota."}
+],
+"Autoinmunidad": [
+{q:"Explique los principales mecanismos propuestos para el desarrollo de enfermedades autoinmunes.",a:"El desarrollo de una enfermedad autoinmune se explica generalmente por la combinación de una predisposición genética y de factores ambientales desencadenantes que, en conjunto, provocan la ruptura de los mecanismos normales de tolerancia central y periférica. Entre los mecanismos propuestos, uno de los más estudiados es el mimetismo molecular, en el cual un microorganismo infectante posee epítopos estructuralmente similares a antígenos propios, de manera que la respuesta inmune generada contra el patógeno termina reaccionando de forma cruzada contra el tejido propio que comparte esa similitud estructural, como se plantea en la fiebre reumática posterior a infecciones estreptocócicas. Otro mecanismo es la liberación de antígenos propios que normalmente están secuestrados y no son visibles para el sistema inmune, como ciertas proteínas oculares o testiculares, lo que puede ocurrir tras un trauma o una infección local, exponiendo a estos antígenos por primera vez ante linfocitos que nunca fueron tolerizados hacia ellos. También se ha propuesto la activación policlonal de linfocitos, en la cual ciertos microorganismos o sus productos activan de manera inespecífica a linfocitos autorreactivos que normalmente permanecerían en un estado de anergia. Finalmente, un fallo primario en los mecanismos regulatorios, ya sea una disfunción cuantitativa o cualitativa de los linfocitos T reguladores, o defectos genéticos en genes de tolerancia como AIRE o FoxP3, puede predisponer directamente al desarrollo de autoinmunidad, incluso en ausencia de un desencadenante ambiental claro, como ocurre en los síndromes autoinmunes poliglandulares o en el síndrome IPEX respectivamente."}
+]
+};
+
+// --- dedupe safeguard: no question text repeats across the whole bank ---
+(function dedupeBank(){
+  const seen = new Set();
+  for(const t in BANK){
+    BANK[t] = BANK[t].filter(item=>{
+      const key = item.q.trim().toLowerCase();
+      if(seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    });
+  }
+})();
+
+let topic="Todos", pool=[], idx=0, score=0, streak=0, flipped=false;
+let allQ=[];
+for(const t in BANK){ BANK[t].forEach(q=>allQ.push({...q, topic:t})); }
+
+function shuffle(a){ a=[...a]; for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]];} return a; }
+function buildPool(){ pool = topic==="Todos" ? shuffle(allQ) : shuffle(allQ.filter(q=>q.topic===topic)); idx=0; }
+
+const sel=document.getElementById('topicSel');
+sel.innerHTML = '<option value="Todos">Todos los temas ('+allQ.length+')</option>' + Object.keys(BANK).map(t=>'<option value="'+t+'">'+t+' ('+BANK[t].length+')</option>').join('');
+sel.addEventListener('change', ()=>{ topic=sel.value; score=0; streak=0; buildPool(); render(); });
+
+const nameInput=document.getElementById('nameInput');
+const loveMsg=document.getElementById('loveMsg');
+try{
+  const saved=localStorage.getItem('inmuno-name');
+  if(saved){ nameInput.value=saved; showLoveMsg(); }
+}catch(e){}
+nameInput.addEventListener('input', ()=>{
+  try{ localStorage.setItem('inmuno-name', nameInput.value); }catch(e){}
+  showLoveMsg();
+});
+function showLoveMsg(){
+  const n=nameInput.value.trim();
+  if(n){
+    loveMsg.textContent='Vamos '+n+', practicá en voz alta como si estuvieras frente a la mesa examinadora.';
+    loveMsg.classList.add('show');
+  } else {
+    loveMsg.classList.remove('show');
+  }
+}
+
+const themeBtn=document.getElementById('themeBtn');
+const themeIcon=document.getElementById('themeIcon');
+function setTheme(t){
+  document.documentElement.setAttribute('data-theme', t);
+  themeIcon.innerHTML = t==='dark' ? MOON : SUN;
+  try{ localStorage.setItem('inmuno-theme', t); }catch(e){}
+}
+let startTheme='light';
+try{
+  const st=localStorage.getItem('inmuno-theme');
+  if(st) startTheme=st;
+  else if(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) startTheme='dark';
+}catch(e){}
+setTheme(startTheme);
+themeBtn.addEventListener('click', ()=>{
+  setTheme(document.documentElement.getAttribute('data-theme')==='dark' ? 'light' : 'dark');
+});
+
+function fallHearts(n){
+  for(let i=0;i<n;i++){
+    setTimeout(()=>{
+      const h=document.createElement('div');
+      h.className='heart-fall'; h.textContent='♥';
+      h.style.left = Math.random()*100+'vw';
+      h.style.fontSize = (14+Math.random()*14)+'px';
+      h.style.animationDuration = (2+Math.random()*1.4)+'s';
+      document.body.appendChild(h);
+      setTimeout(()=>h.remove(), 4000);
+    }, i*90);
+  }
+}
+
+const cardEl=document.getElementById('card');
+const actionsEl=document.getElementById('actions');
+const flipHint=document.getElementById('flipHint');
+
+cardEl.addEventListener('click', ()=>{
+  if(idx>=pool.length) return;
+  flipped=!flipped;
+  cardEl.classList.toggle('flipped', flipped);
+  actionsEl.classList.toggle('hidden', !flipped);
+  flipHint.style.visibility = flipped ? 'hidden' : 'visible';
+});
+
+function render(){
+  document.getElementById('milestone').className='milestone';
+  document.getElementById('restartBtn').style.display='none';
+  document.getElementById('score').textContent=score;
+  document.getElementById('streak').textContent=streak;
+  document.getElementById('bar').style.width = pool.length? Math.round((idx/pool.length)*100)+'%':'0%';
+  flipped=false; cardEl.classList.remove('flipped');
+  actionsEl.classList.add('hidden');
+  flipHint.style.visibility='visible';
+
+  if(idx>=pool.length){
+    document.getElementById('faceFront').innerHTML='<div class="endstate"><p class="big">Terminaste el mazo ♥</p><p>Tarjetas sabidas: '+score+' de '+pool.length+'</p></div>';
+    document.getElementById('faceBack').innerHTML='';
+    document.getElementById('restartBtn').style.display='inline-flex';
+    cardEl.style.cursor='default';
+    fallHearts(10);
+    return;
+  }
+  cardEl.style.cursor='pointer';
+  const q=pool[idx];
+  document.getElementById('faceFront').innerHTML =
+    '<span class="topic-tag">'+q.topic+'</span>'+
+    '<p class="qtext">'+q.q+'</p>'+
+    '<p class="tapme">tocá para ver el desarrollo</p>';
+  document.getElementById('faceBack').innerHTML =
+    '<span class="topic-tag">'+q.topic+'</span>'+
+    '<p class="atext">'+q.a+'</p>';
+}
+
+function answer(knew){
+  if(knew){ score++; streak++; }
+  else{ streak=0; }
+  const ms=document.getElementById('milestone');
+  if(knew && streak>0 && streak%5===0){
+    ms.className='milestone show';
+    ms.textContent=ENCOURAGE[Math.floor(Math.random()*ENCOURAGE.length)]+' · racha de '+streak;
+    fallHearts(6);
+  }
+  idx++;
+  render();
+}
+document.getElementById('knowBtn').addEventListener('click', (e)=>{ e.stopPropagation(); answer(true); });
+document.getElementById('dontKnowBtn').addEventListener('click', (e)=>{ e.stopPropagation(); answer(false); });
+document.getElementById('restartBtn').addEventListener('click', ()=>{ score=0; streak=0; buildPool(); render(); });
+
+buildPool();
+render();
+</script>
+</body>
+</html>
